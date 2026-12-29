@@ -431,11 +431,11 @@ iPads = [
                 cameras=1, hasLidarSensor=True, hasUSBCConnectivity=True, has5gSupport=True,
                 hasEsimSupport=True),
             Device("iPadPro11M5",    "Device is an [iPad Pro 11-inch (M5)](https://support.apple.com/en-us/125406)",           "https://cdsassets.apple.com/content/services/pub/image?productid=301271&size=240x240",                            ["iPad17,1", "iPad17,2"],                           11.0, (605, 417),  "iPad Pro (11-inch) (M5)", "iPad Pro (11-inch) (M5)", 264,
-                cpu="m5", isPro=True, hasFaceID=True, hasRoundedDisplayCorners=True, applePencilSupport=234,
+                cpu="m5", isPro=True, hasFaceID=True, hasRoundedDisplayCorners=True, applePencilSupport=34,
                 cameras=1, hasLidarSensor=True, hasUSBCConnectivity=True, has5gSupport=True,
                 hasEsimSupport=True),
             Device("iPadPro13M5",    "Device is an [iPad Pro 13-inch (M5)](https://support.apple.com/en-us/125406)",           "https://cdsassets.apple.com/content/services/pub/image?productid=301273&size=240x240",                            ["iPad17,3", "iPad17,4"],                           13.0, (4, 3),  "iPad Pro (13-inch) (M5)", "iPad Pro (13-inch) (M5)", 264,
-                cpu="m5", isPro=True, hasFaceID=True, hasRoundedDisplayCorners=True, applePencilSupport=234,
+                cpu="m5", isPro=True, hasFaceID=True, hasRoundedDisplayCorners=True, applePencilSupport=34,
                 cameras=1, hasLidarSensor=True, hasUSBCConnectivity=True, has5gSupport=True,
                 hasEsimSupport=True),
         ]

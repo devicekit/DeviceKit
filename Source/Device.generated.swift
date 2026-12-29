@@ -2326,8 +2326,6 @@ extension Device {
       case .iPadPro12Inch5: return [.secondGeneration, .firstGenerationUsbC]
       case .iPadPro11Inch4: return [.secondGeneration, .firstGenerationUsbC]
       case .iPadPro12Inch6: return [.secondGeneration, .firstGenerationUsbC]
-      case .iPadPro11M5: return [.secondGeneration, .firstGenerationUsbC, .pro]
-      case .iPadPro13M5: return [.secondGeneration, .firstGenerationUsbC, .pro]
       case .iPadAir11M2: return [.firstGenerationUsbC, .pro]
       case .iPadAir13M2: return [.firstGenerationUsbC, .pro]
       case .iPadAir11M3: return [.firstGenerationUsbC, .pro]
@@ -2337,6 +2335,8 @@ extension Device {
       case .iPadMiniA17Pro: return [.firstGenerationUsbC, .pro]
       case .iPadPro11M4: return [.firstGenerationUsbC, .pro]
       case .iPadPro13M4: return [.firstGenerationUsbC, .pro]
+      case .iPadPro11M5: return [.firstGenerationUsbC, .pro]
+      case .iPadPro13M5: return [.firstGenerationUsbC, .pro]
       case .simulator(let model): return model.applePencilSupport
       default: return []
     }

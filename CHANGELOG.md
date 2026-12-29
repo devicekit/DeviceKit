@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Bug fixes
+
+- Remove Apple Pencil (2nd generation) from the Apple Pencil support of iPad Pro 11-inch (M5) and iPad Pro 13-inch (M5). ([#504](https://github.com/devicekit/DeviceKit/issues/504))
+
 ## Version 5.10.0
 
 Releasedate: 2026-11-01

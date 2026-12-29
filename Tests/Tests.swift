@@ -1002,6 +1002,18 @@ class DeviceKitTests: XCTestCase {
     XCTAssertTrue(Device.iPadPro13M4.applePencilSupport.contains(.firstGenerationUsbC))
     XCTAssertFalse(Device.iPadPro13M4.applePencilSupport.contains(.secondGeneration))
     XCTAssertTrue(Device.iPadPro13M4.applePencilSupport.contains(.pro))
+
+    // Test iPad Pro 11" (M5) - Supports Apple Pencil Pro and Apple Pencil (USB-C)
+    XCTAssertFalse(Device.iPadPro11M5.applePencilSupport.contains(.firstGeneration))
+    XCTAssertTrue(Device.iPadPro11M5.applePencilSupport.contains(.firstGenerationUsbC))
+    XCTAssertFalse(Device.iPadPro11M5.applePencilSupport.contains(.secondGeneration))
+    XCTAssertTrue(Device.iPadPro11M5.applePencilSupport.contains(.pro))
+
+    // Test iPad Pro 13" (M5) - Supports Apple Pencil Pro and Apple Pencil (USB-C)
+    XCTAssertFalse(Device.iPadPro13M5.applePencilSupport.contains(.firstGeneration))
+    XCTAssertTrue(Device.iPadPro13M5.applePencilSupport.contains(.firstGenerationUsbC))
+    XCTAssertFalse(Device.iPadPro13M5.applePencilSupport.contains(.secondGeneration))
+    XCTAssertTrue(Device.iPadPro13M5.applePencilSupport.contains(.pro))
   }
 
   #endif
