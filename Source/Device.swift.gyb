@@ -1483,19 +1483,7 @@ extension Device: CustomStringConvertible {
 }
 
 // MARK: Equatable
-extension Device: Equatable {
-
-  /// Compares two devices
-  ///
-  /// - parameter lhs: A device.
-  /// - parameter rhs: Another device.
-  ///
-  /// - returns: `true` iff the underlying identifier is the same.
-  public static func == (lhs: Device, rhs: Device) -> Bool {
-    return lhs.description == rhs.description
-  }
-
-}
+extension Device: Equatable {}
 
 // MARK: Battery
 #if os(iOS) || os(watchOS)

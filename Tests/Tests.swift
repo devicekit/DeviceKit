@@ -157,6 +157,36 @@ class DeviceKitTests: XCTestCase {
     }
   }
 
+  func testDeviceEquality() {
+    XCTAssertEqual(Device.unknown("foo"), .unknown("foo"))
+    XCTAssertNotEqual(Device.unknown("foo"), .unknown("bar"))
+    XCTAssertEqual(Device.simulator(.unknown("foo")), .simulator(.unknown("foo")))
+    XCTAssertNotEqual(Device.simulator(.unknown("foo")), .simulator(.unknown("bar")))
+    XCTAssertNotEqual(Device.unknown("Simulator (foo)"), .simulator(.unknown("foo")))
+    XCTAssertNotEqual(Device.simulator(.simulator(.unknown("foo"))), .simulator(.unknown("foo")))
+
+    for model in Device.allRealDevices {
+      let mappedByDescription = Device.mapToDevice(identifier: model.description)
+
+      XCTAssertEqual(model, model)
+      XCTAssertEqual(Device.simulator(model), .simulator(model))
+      XCTAssertNotEqual(Device.simulator(model), model)
+      XCTAssertNotEqual(Device.simulator(.simulator(model)), .simulator(model))
+      XCTAssertEqual(mappedByDescription, .unknown(model.description))
+      XCTAssertNotEqual(mappedByDescription, model)
+      XCTAssertFalse(Device.allRealDevices.contains(mappedByDescription))
+      XCTAssertNotEqual(Device.unknown(Device.simulator(model).description), .simulator(model))
+    }
+
+    #if os(iOS)
+    let unknownIPhone16Pro = Device.mapToDevice(identifier: "iPhone 16 Pro")
+
+    XCTAssertEqual(unknownIPhone16Pro, .unknown("iPhone 16 Pro"))
+    XCTAssertNotEqual(unknownIPhone16Pro, .iPhone16Pro)
+    XCTAssertFalse(Device.allPhones.contains(unknownIPhone16Pro))
+    #endif
+  }
+
   #if os(iOS) && targetEnvironment(simulator)
   func testCurrentSimulatorWithKnownAndUnknownModels() {
     let originalModelIdentifier = ProcessInfo.processInfo.environment["SIMULATOR_MODEL_IDENTIFIER"]
