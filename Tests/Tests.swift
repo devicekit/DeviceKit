@@ -157,6 +157,22 @@ class DeviceKitTests: XCTestCase {
     }
   }
 
+  func testNestedSimulatorUnwrapping() {
+    let models = Device.allRealDevices + [.unknown("unrecognized")]
+    for model in models {
+      XCTAssertEqual(Device.realDevice(from: model), model, model.description)
+      XCTAssertFalse(model.isSimulator, model.description)
+
+      var wrapped = model
+      for depth in 1...4 {
+        wrapped = .simulator(wrapped)
+        XCTAssertEqual(Device.realDevice(from: wrapped), model, "depth=\(depth) \(model.description)")
+        XCTAssertTrue(wrapped.isSimulator, "depth=\(depth) \(model.description)")
+        XCTAssertNotEqual(wrapped, model, "depth=\(depth) \(model.description)")
+      }
+    }
+  }
+
   #if os(iOS) && targetEnvironment(simulator)
   func testCurrentSimulatorWithKnownAndUnknownModels() {
     let originalModelIdentifier = ProcessInfo.processInfo.environment["SIMULATOR_MODEL_IDENTIFIER"]
@@ -1002,6 +1018,68 @@ class DeviceKitTests: XCTestCase {
     XCTAssertTrue(Device.iPadPro13M4.applePencilSupport.contains(.firstGenerationUsbC))
     XCTAssertFalse(Device.iPadPro13M4.applePencilSupport.contains(.secondGeneration))
     XCTAssertTrue(Device.iPadPro13M4.applePencilSupport.contains(.pro))
+  }
+
+  func testNestedSimulatorFamilyAndCapabilities() {
+    let models: [Device] = [
+      .iPhone16Pro,
+      .iPhone8,
+      .iPhoneDuo,
+      .iPadPro13M5,
+      .iPodTouch7,
+      .unknown("unrecognized")
+    ]
+    for model in models {
+      var wrapped = model
+      for depth in 1...4 {
+        wrapped = .simulator(wrapped)
+        let label = "depth=\(depth) \(model.description)"
+        XCTAssertEqual(wrapped.realDevice, model, label)
+        XCTAssertTrue(wrapped.isSimulator, label)
+        XCTAssertNotEqual(wrapped, model, label)
+        XCTAssertEqual(wrapped.isPhone, model.isPhone, label)
+        XCTAssertEqual(wrapped.isPad, model.isPad, label)
+        XCTAssertEqual(wrapped.isPod, model.isPod, label)
+        XCTAssertEqual(wrapped.isFoldable, model.isFoldable, label)
+        XCTAssertEqual(wrapped.isTouchIDCapable, model.isTouchIDCapable, label)
+        XCTAssertEqual(wrapped.isFaceIDCapable, model.isFaceIDCapable, label)
+        XCTAssertEqual(wrapped.hasBiometricSensor, model.hasBiometricSensor, label)
+        XCTAssertEqual(wrapped.hasSensorHousing, model.hasSensorHousing, label)
+        XCTAssertEqual(wrapped.hasRoundedDisplayCorners, model.hasRoundedDisplayCorners, label)
+        XCTAssertEqual(wrapped.hasDynamicIsland, model.hasDynamicIsland, label)
+        XCTAssertEqual(wrapped.has3dTouchSupport, model.has3dTouchSupport, label)
+        XCTAssertEqual(wrapped.supportsWirelessCharging, model.supportsWirelessCharging, label)
+        XCTAssertEqual(wrapped.has5gSupport, model.has5gSupport, label)
+        XCTAssertEqual(wrapped.hasEsimSupport, model.hasEsimSupport, label)
+        XCTAssertEqual(wrapped.hasDualEsimSupport, model.hasDualEsimSupport, label)
+        XCTAssertEqual(wrapped.hasLidarSensor, model.hasLidarSensor, label)
+        XCTAssertEqual(wrapped.hasUSBCConnectivity, model.hasUSBCConnectivity, label)
+        XCTAssertEqual(wrapped.diagonal, model.diagonal, label)
+        XCTAssertTrue(wrapped.screenRatio == model.screenRatio, label)
+        XCTAssertEqual(wrapped.ppi, model.ppi, label)
+        XCTAssertEqual(wrapped.applePencilSupport, model.applePencilSupport, label)
+        XCTAssertEqual(wrapped.cpu, model.cpu, label)
+      }
+    }
+  }
+
+  #endif
+
+  // MARK: - watchOS
+  #if os(watchOS)
+
+  func testNestedSimulatorForceTouchSupport() {
+    let models: [Device] = [.appleWatchSeries5_44mm, .appleWatchSeries6_44mm, .unknown("unrecognized")]
+    for model in models {
+      var wrapped = model
+      for depth in 1...4 {
+        wrapped = .simulator(wrapped)
+        let label = "depth=\(depth) \(model.description)"
+        XCTAssertEqual(Device.realDevice(from: wrapped), model, label)
+        XCTAssertTrue(wrapped.isSimulator, label)
+        XCTAssertEqual(wrapped.hasForceTouchSupport, model.hasForceTouchSupport, label)
+      }
+    }
   }
 
   #endif

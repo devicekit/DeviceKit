@@ -771,10 +771,11 @@ public enum Device {
   /// - returns: the underlying device If the `device` is a `simulator`,
   /// otherwise return the `device`.
   public static func realDevice(from device: Device) -> Device {
-    if case let .simulator(model) = device {
-      return model
+    var unwrappedDevice = device
+    while case let .simulator(model) = unwrappedDevice {
+      unwrappedDevice = model
     }
-    return device
+    return unwrappedDevice
   }
 
   #if os(iOS) || os(watchOS)
@@ -1160,20 +1161,18 @@ public enum Device {
 
     /// Returns whether the device is an iPod (real or simulator)
     public var isPod: Bool {
-      return isOneOf(Device.allPods) || isOneOf(Device.allSimulatorPods)
+      return realDevice.isOneOf(Device.allPods)
     }
 
     /// Returns whether the device is an iPhone (real or simulator)
     public var isPhone: Bool {
-      return (isOneOf(Device.allPhones)
-              || isOneOf(Device.allSimulatorPhones)
+      return (realDevice.isOneOf(Device.allPhones)
               || (UIDevice.current.userInterfaceIdiom == .phone && isCurrent)) && !isPod
     }
 
     /// Returns whether the device is an iPad (real or simulator)
     public var isPad: Bool {
-      return isOneOf(Device.allPads)
-              || isOneOf(Device.allSimulatorPads)
+      return realDevice.isOneOf(Device.allPads)
               || (UIDevice.current.userInterfaceIdiom == .pad && isCurrent)
     }
 
@@ -1210,12 +1209,12 @@ public enum Device {
 
     /// Returns whether or not the device has Touch ID
     public var isTouchIDCapable: Bool {
-      return isOneOf(Device.allTouchIDCapableDevices) || isOneOf(Device.allTouchIDCapableDevices.map(Device.simulator))
+      return realDevice.isOneOf(Device.allTouchIDCapableDevices)
     }
 
     /// Returns whether or not the device has Face ID
     public var isFaceIDCapable: Bool {
-      return isOneOf(Device.allFaceIDCapableDevices) || isOneOf(Device.allFaceIDCapableDevices.map(Device.simulator))
+      return realDevice.isOneOf(Device.allFaceIDCapableDevices)
     }
 
     /// Returns whether or not the device has any biometric sensor (i.e. Touch ID or Face ID)
@@ -1235,7 +1234,7 @@ public enum Device {
 
     /// Returns whether or not the device has a sensor housing
     public var hasSensorHousing: Bool {
-      return isOneOf(Device.allDevicesWithSensorHousing) || isOneOf(Device.allDevicesWithSensorHousing.map(Device.simulator))
+      return realDevice.isOneOf(Device.allDevicesWithSensorHousing)
     }
 
     /// All devices that feature a screen with rounded corners.
@@ -1245,7 +1244,7 @@ public enum Device {
 
     /// Returns whether or not the device has a screen with rounded corners.
     public var hasRoundedDisplayCorners: Bool {
-      return isOneOf(Device.allDevicesWithRoundedDisplayCorners) || isOneOf(Device.allDevicesWithRoundedDisplayCorners.map(Device.simulator))
+      return realDevice.isOneOf(Device.allDevicesWithRoundedDisplayCorners)
     }
 
     /// All devices that have the Dynamic Island.
@@ -1255,7 +1254,7 @@ public enum Device {
 
     /// Returns whether or not the device has the Dynamic Island.
     public var hasDynamicIsland: Bool {
-      return isOneOf(Device.allDevicesWithDynamicIsland) || isOneOf(Device.allDevicesWithDynamicIsland.map(Device.simulator))
+      return realDevice.isOneOf(Device.allDevicesWithDynamicIsland)
     }
 
     /// All devices that have 3D Touch support.
@@ -1265,7 +1264,7 @@ public enum Device {
 
     /// Returns whether or not the device has 3D Touch support.
     public var has3dTouchSupport: Bool {
-      return isOneOf(Device.allDevicesWith3dTouchSupport) || isOneOf(Device.allDevicesWith3dTouchSupport.map(Device.simulator))
+      return realDevice.isOneOf(Device.allDevicesWith3dTouchSupport)
     }
 
     /// All devices that support wireless charging.
@@ -1275,7 +1274,7 @@ public enum Device {
 
     /// Returns whether or not the device supports wireless charging.
     public var supportsWirelessCharging: Bool {
-      return isOneOf(Device.allDevicesWithWirelessChargingSupport) || isOneOf(Device.allDevicesWithWirelessChargingSupport.map(Device.simulator))
+      return realDevice.isOneOf(Device.allDevicesWithWirelessChargingSupport)
     }
 
     /// All devices that support 5G.
@@ -1285,7 +1284,7 @@ public enum Device {
 
     /// Returns whether or not the device has 5G support.
     public var has5gSupport: Bool {
-      return isOneOf(Device.allDevicesWith5gSupport) || isOneOf(Device.allDevicesWith5gSupport.map(Device.simulator))
+      return realDevice.isOneOf(Device.allDevicesWith5gSupport)
     }
 
     /// All iPhone and iPad models that support at least one active eSIM, including dual eSIM models.
@@ -1301,7 +1300,7 @@ public enum Device {
     /// Returns whether the device model supports eSIM. Simulators use their simulated model.
     /// See `allDevicesWithEsimSupport` for regional and cellular-variant limitations.
     public var hasEsimSupport: Bool {
-      return isOneOf(Device.allDevicesWithEsimSupport) || isOneOf(Device.allDevicesWithEsimSupport.map(Device.simulator))
+      return realDevice.isOneOf(Device.allDevicesWithEsimSupport)
     }
 
     /// All iPhone models that support two active eSIMs simultaneously.
@@ -1314,7 +1313,7 @@ public enum Device {
     /// Returns whether the device model supports two active eSIMs simultaneously.
     /// Simulators use their simulated model. See `allDevicesWithDualEsimSupport` for limitations.
     public var hasDualEsimSupport: Bool {
-      return isOneOf(Device.allDevicesWithDualEsimSupport) || isOneOf(Device.allDevicesWithDualEsimSupport.map(Device.simulator))
+      return realDevice.isOneOf(Device.allDevicesWithDualEsimSupport)
     }
 
     /// All devices that have a LiDAR sensor.
@@ -1324,7 +1323,7 @@ public enum Device {
 
     /// Returns whether or not the device has a LiDAR sensor.
     public var hasLidarSensor: Bool {
-      return isOneOf(Device.allDevicesWithALidarSensor) || isOneOf(Device.allDevicesWithALidarSensor.map(Device.simulator))
+      return realDevice.isOneOf(Device.allDevicesWithALidarSensor)
     }
 
     /// All devices that have a USB-C connectivity.
@@ -1334,7 +1333,7 @@ public enum Device {
 
     /// Returns whether or not the device has a USB-C power supply.
     public var hasUSBCConnectivity: Bool {
-      return isOneOf(Device.allDevicesWithUSBCConnectivity) || isOneOf(Device.allDevicesWithUSBCConnectivity.map(Device.simulator))
+      return realDevice.isOneOf(Device.allDevicesWithUSBCConnectivity)
     }
   #elseif os(tvOS)
     /// All TVs
@@ -1364,7 +1363,7 @@ public enum Device {
 
     /// Returns whether or not the device has Force Touch support.
     public var hasForceTouchSupport: Bool {
-      return isOneOf(Device.allWatchesWithForceTouchSupport) || isOneOf(Device.allWatchesWithForceTouchSupport.map(Device.simulator))
+      return Device.realDevice(from: self).isOneOf(Device.allWatchesWithForceTouchSupport)
     }
   #endif
 
