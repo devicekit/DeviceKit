@@ -313,6 +313,54 @@ class DeviceKitTests: XCTestCase {
     XCTAssertTrue(Device.BatteryState.unplugged(2) > Device.BatteryState.charging(1))
   }
 
+  func testBatteryStateTotalOrdering() {
+    let orderedStates: [Device.BatteryState] = [
+      .unplugged(0),
+      .charging(0),
+      .unplugged(50),
+      .charging(50),
+      .unplugged(100),
+      .charging(100),
+      .full
+    ]
+
+    // Equal percentages break ties with `.unplugged` before `.charging`.
+    XCTAssertTrue(Device.BatteryState.unplugged(50) < Device.BatteryState.charging(50))
+    XCTAssertFalse(Device.BatteryState.charging(50) < Device.BatteryState.unplugged(50))
+    XCTAssertNotEqual(Device.BatteryState.unplugged(50), Device.BatteryState.charging(50))
+
+    // Verify irreflexivity, antisymmetry, trichotomy, and consistency with expected order.
+    for (lhsIndex, lhs) in orderedStates.enumerated() {
+      XCTAssertFalse(lhs < lhs, "\(lhs)")
+      for (rhsIndex, rhs) in orderedStates.enumerated() {
+        if lhsIndex == rhsIndex {
+          XCTAssertEqual(lhs, rhs)
+          XCTAssertFalse(lhs < rhs)
+          XCTAssertFalse(rhs < lhs)
+        } else if lhsIndex < rhsIndex {
+          XCTAssertNotEqual(lhs, rhs)
+          XCTAssertTrue(lhs < rhs, "Expected \(lhs) < \(rhs)")
+          XCTAssertFalse(rhs < lhs, "Expected !(\(rhs) < \(lhs))")
+        } else {
+          XCTAssertNotEqual(lhs, rhs)
+          XCTAssertFalse(lhs < rhs, "Expected !(\(lhs) < \(rhs))")
+          XCTAssertTrue(rhs < lhs, "Expected \(rhs) < \(lhs)")
+        }
+      }
+    }
+
+    // Verify transitivity across all triples.
+    for a in orderedStates {
+      for b in orderedStates where a < b {
+        for c in orderedStates where b < c {
+          XCTAssertTrue(a < c, "Transitivity failed for \(a), \(b), \(c)")
+        }
+      }
+    }
+
+    XCTAssertEqual(orderedStates.reversed().sorted(), orderedStates)
+  }
+
   func testMapFromIdentifier() {
     XCTAssertEqual(Device.mapToDevice(identifier: "iPod5,1"), .iPodTouch5)
     XCTAssertEqual(Device.mapToDevice(identifier: "iPod7,1"), .iPodTouch6)

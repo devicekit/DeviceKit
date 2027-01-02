@@ -1609,17 +1609,20 @@ extension Device.BatteryState: Comparable {
 
   /// Compares two battery states.
   ///
+  /// States are ordered by battery level, with `.unplugged` ordered before `.charging`
+  /// at equal levels, and `.full` ordered greatest.
+  ///
   /// - parameter lhs: A battery state.
   /// - parameter rhs: Another battery state.
   ///
-  /// - returns: `true` if rhs is `.Full`, `false` when lhs is `.Full` otherwise their battery level is compared.
+  /// - returns: `true` if `lhs` is ordered before `rhs`, otherwise `false`.
   public static func < (lhs: Device.BatteryState, rhs: Device.BatteryState) -> Bool {
     switch (lhs, rhs) {
-    case (.full, _): return false // return false (even if both are `.Full` -> they are equal)
-    case (_, .full): return true // lhs is *not* `.Full`, rhs is
+    case (.full, _): return false // return false (even if both are `.full` -> they are equal)
+    case (_, .full): return true // lhs is *not* `.full`, rhs is
     case let (.charging(lhsLevel), .charging(rhsLevel)): return lhsLevel < rhsLevel
     case let (.charging(lhsLevel), .unplugged(rhsLevel)): return lhsLevel < rhsLevel
-    case let (.unplugged(lhsLevel), .charging(rhsLevel)): return lhsLevel < rhsLevel
+    case let (.unplugged(lhsLevel), .charging(rhsLevel)): return lhsLevel <= rhsLevel
     case let (.unplugged(lhsLevel), .unplugged(rhsLevel)): return lhsLevel < rhsLevel
     default: return false // compiler won't compile without it, though it cannot happen
     }
