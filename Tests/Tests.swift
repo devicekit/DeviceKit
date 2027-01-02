@@ -832,6 +832,55 @@ class DeviceKitTests: XCTestCase {
     XCTAssertNotNil(Device.volumes)
   }
 
+  @available(iOS 11.0, *)
+  func testVolumeAvailableCapacityRefreshesAfterSynchronousWrite() throws {
+    let initialCapacity = try XCTUnwrap(Device.volumeAvailableCapacity)
+    let initialVolumesCapacity = try XCTUnwrap(Device.volumes?[.volumeAvailableCapacityKey])
+
+    let tempURL = FileManager.default.temporaryDirectory
+      .appendingPathComponent("DeviceKitCapacityProbe-\(UUID().uuidString)")
+    defer {
+      try? FileManager.default.removeItem(at: tempURL)
+    }
+
+    let payloadSize = 32 * 1024 * 1024
+    let chunkSize = 1024 * 1024
+    var chunk = Data(count: chunkSize)
+    chunk.withUnsafeMutableBytes { rawBuffer in
+      if let baseAddress = rawBuffer.baseAddress {
+        arc4random_buf(baseAddress, rawBuffer.count)
+      }
+    }
+
+    XCTAssertTrue(FileManager.default.createFile(atPath: tempURL.path, contents: nil))
+    let handle = try FileHandle(forWritingTo: tempURL)
+    for _ in 0..<(payloadSize / chunkSize) {
+      handle.write(chunk)
+    }
+    handle.synchronizeFile()
+    handle.closeFile()
+
+    let updatedCapacity = try XCTUnwrap(Device.volumeAvailableCapacity)
+    let updatedVolumesCapacity = try XCTUnwrap(Device.volumes?[.volumeAvailableCapacityKey])
+    let freshCapacity = try XCTUnwrap(
+      URL(fileURLWithPath: NSHomeDirectory())
+        .resourceValues(forKeys: [.volumeAvailableCapacityKey])
+        .volumeAvailableCapacity
+    )
+
+    let tolerance = 16 * 1024 * 1024
+    XCTAssertLessThan(
+      abs(updatedCapacity - freshCapacity),
+      tolerance,
+      "Expected Device.volumeAvailableCapacity (\(updatedCapacity)) to refresh after write (initial: \(initialCapacity), fresh: \(freshCapacity))"
+    )
+    XCTAssertLessThan(
+      abs(updatedVolumesCapacity - Int64(freshCapacity)),
+      Int64(tolerance),
+      "Expected Device.volumes available capacity (\(updatedVolumesCapacity)) to refresh after write (initial: \(initialVolumesCapacity), fresh: \(freshCapacity))"
+    )
+  }
+
   func testCameras() {
     for device in Device.allDevicesWithCamera {
       XCTAssertTrue(device.cameras.contains(.wide) || device.cameras.contains(.telephoto) || device.cameras.contains(.ultraWide))
